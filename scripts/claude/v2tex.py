@@ -1,0 +1,14 @@
+"""v2에 입혔던 그림의 칸마다, 처음 뽑은 모형에서의 자리와 방향과 색을 구해 둔다. 결과: work/v3/tx_*.npz"""
+import scipy.ndimage as N, json, pickle, time, sys, numpy as np; from PIL import Image; sys.path.insert(0, 'scripts'); sys.dont_write_bytecode = True
+A = json.load(open('work/p/asm.json')); Q = pickle.load(open('work/p/queen2.pkl', 'rb')); SB = json.load(open('scripts/v3.json'))['skin_blur']; NM = dict(body7='Body', torso='Torso', bun='Bun_L')
+for n in ('body7', 'torso', 'hairA', 'hairB', 'bun'):
+    t0 = time.time(); L = np.load(f'work/p/{n}_low.npz'); p = Q[NM.get(n, n)]; k = lambda u: np.ascontiguousarray(np.round(u.reshape(-1, 6) * 65536).astype('i4')).view('V24').ravel(); a, b = k(np.asarray(L['uv'])), k(np.asarray(p['uv'])); o = np.argsort(a); j = o[np.searchsorted(a[o], b).clip(0, len(a) - 1)]; ok = a[j] == b; lv = L['v'].astype(float); lv = lv if n == 'bun' else lv * np.array(A[n][0]) + np.array(A[n][1]); T = lv[L['f'][j[ok]]]; uv = np.asarray(p['uv'], float)[ok]; im = np.asarray(Image.open('work/p/' + p['img']).convert('RGB')); H, W = im.shape[:2]
+    if n in ('torso', 'body7'):  # 살은 각진 얼룩만 풀리게 살짝 번지게 한다(윤기는 남는다)
+        g = im / 255.; mk = ((g[..., 0] > .62) & (g.mean(-1) > .5) & (g[..., 0] - g[..., 2] < .42) & (g[..., 0] - g[..., 1] > .03)).astype('f4'); mk = N.binary_opening(mk > .5, iterations=2).astype('f4'); G = lambda q: N.gaussian_filter(q, SB, mode='nearest', truncate=3); w = G(mk); b_ = np.stack([G(g[..., i].astype('f4') * mk) / np.maximum(w, 1e-4) for i in range(3)], -1); im = np.where(mk[..., None] > .5, b_ * 255, im).round().astype('u1')
+    nr = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); nr /= np.maximum(np.linalg.norm(nr, axis=1, keepdims=True), 1e-12); P = np.stack([uv[..., 0] * W - .5, (1 - uv[..., 1]) * H - .5], -1); X, C, Nn = [], [], []
+    e1, e2 = P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]; d = e1[:, 0] * e2[:, 1] - e1[:, 1] * e2[:, 0]; lo, hi = np.floor(P.min(1)).astype(int), np.ceil(P.max(1)).astype(int)
+    for i in range(len(P)):
+        x, y = np.meshgrid(np.arange(lo[i, 0], hi[i, 0] + 1), np.arange(lo[i, 1], hi[i, 1] + 1)); x, y = x.ravel(), y.ravel(); dx, dy = x - P[i, 0, 0], y - P[i, 0, 1]; dd = d[i] if abs(d[i]) > 1e-9 else 1e-9; w1 = (dx * e2[i, 1] - dy * e2[i, 0]) / dd; w2 = (e1[i, 0] * dy - e1[i, 1] * dx) / dd; m = (w1 >= -.001) & (w2 >= -.001) & (w1 + w2 <= 1.001)
+        if not m.any(): x = np.array([int(P[i, :, 0].mean())]); y = np.array([int(P[i, :, 1].mean())]); w1 = w2 = np.array([1 / 3]); m = np.array([True])
+        w1, w2 = w1[m, None], w2[m, None]; X.append(T[i, 0] * (1 - w1 - w2) + T[i, 1] * w1 + T[i, 2] * w2); C.append(im[y[m].clip(0, H - 1), x[m].clip(0, W - 1)]); Nn.append(np.repeat(nr[i][None], m.sum(), 0))
+    X, C, Nn = np.concatenate(X).astype('f4'), np.concatenate(C), np.concatenate(Nn).astype('f4'); np.savez(f'work/v3/tx_{n}.npz', x=X, c=C, n=Nn); print(n, ok.mean().round(3), im.shape, len(X), X.min(0).round(1), X.max(0).round(1), round(time.time() - t0, 1), flush=True)

@@ -1,0 +1,58 @@
+{
+ "wf": 1.0,
+ "inv": 0,
+ "size": {
+  "body": 4096,
+  "torso": 4096,
+  "hair": 4096,
+  "head": 2048,
+  "face": 2048,
+  "extra": 2048
+ },
+ "10만": {
+  "body": {
+   "Body": 24000,
+   "Lining": 600,
+   "Slit": 9999,
+   "Buttons": 800
+  },
+  "torso": {
+   "Torso": 15000
+  },
+  "hair": {
+   "hairA": 11500,
+   "hairB": 14500,
+   "Bun_L": 3200,
+   "Curls": 2600,
+   "Locks": 1000
+  },
+  "head": {
+   "Head": 10500
+  },
+  "face": {
+   "Face_Iris_L": 450,
+   "Face_Iris_R": 450,
+   "Face_Lash_L": 900,
+   "Face_Lash_R": 900,
+   "Face_LashLow_L": 9999,
+   "Face_LashLow_R": 9999,
+   "Face_Brow_L": 9999,
+   "Face_Brow_R": 9999,
+   "Face_Crease_L": 9999,
+   "Face_Crease_R": 9999,
+   "Face_Sclera_L": 9999,
+   "Face_Sclera_R": 9999,
+   "Face_Highlight_L": 9999,
+   "Face_Highlight_R": 9999,
+   "Face_Lip_top": 9999,
+   "Face_Lip_low": 9999,
+   "Face_MouthIn": 9999,
+   "Face_Tongue": 9999,
+   "Face_Teeth": 9999
+  },
+  "extra": {
+   "Crown": 6500,
+   "Earrings": 400
+  }
+ }
+}

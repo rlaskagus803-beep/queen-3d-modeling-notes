@@ -1,0 +1,164 @@
+{
+ "hairB_mid": -2,
+ "hairB_wide": 24,
+ "hairB_y": 0,
+ "cut_waist": -493,
+ "cut_arm": -471,
+ "cut_curl": -236,
+ "hand": 0.88,
+ "hand_out": 13,
+ "blob": 24,
+ "ten": 0.03,
+ "chest": 12000,
+ "rim": [
+  22,
+  26
+ ],
+ "odd_y": 0,
+ "spots": [
+  [
+   45,
+   -514
+  ],
+  [
+   58,
+   -543
+  ],
+  [
+   72,
+   -589
+  ],
+  [
+   -63,
+   -505
+  ],
+  [
+   -75,
+   -545
+  ],
+  [
+   -90,
+   -588
+  ]
+ ],
+ "ao": 0.5,
+ "ao_v": 0.3,
+ "ov_d": 4.5,
+ "ov_c": 0.42,
+ "size": {
+  "body": 4096,
+  "torso": 4096,
+  "hair": 4096,
+  "head": 2048,
+  "face": 2048,
+  "extra": 2048
+ },
+ "tgt": {
+  "body": {
+   "Body": 42000,
+   "Hands": 6000,
+   "Buttons": 9999
+  },
+  "torso": {
+   "Torso": 27000
+  },
+  "hair": {
+   "hairA": 9000,
+   "hairB": 24000,
+   "Bun_L": 4500,
+   "Curls": 4500
+  },
+  "head": {
+   "Head": 8000
+  },
+  "extra": {
+   "Crown": 6500,
+   "Earrings": 9999
+  },
+  "face": {
+   "Face_Iris_L": 320,
+   "Face_Iris_R": 320,
+   "Face_Lash_L": 640,
+   "Face_Lash_R": 640,
+   "Face_Brow_L": 360,
+   "Face_Brow_R": 360,
+   "Face_Crease_L": 240,
+   "Face_Crease_R": 240,
+   "Face_LashLow_L": 9999,
+   "Face_LashLow_R": 9999,
+   "Face_Sclera_L": 9999,
+   "Face_Sclera_R": 9999,
+   "Face_Highlight_L": 9999,
+   "Face_Highlight_R": 9999,
+   "Face_Lip_top": 9999,
+   "Face_Lip_low": 9999,
+   "Face_MouthIn": 9999,
+   "Face_Tongue": 9999,
+   "Face_Teeth": 9999
+  }
+ },
+ "keep_ring": 8,
+ "wf": 0.01,
+ "blond": [
+  205,
+  330,
+  190,
+  345
+ ],
+ "pink": [
+  140,
+  235,
+  375,
+  500
+ ],
+ "tuckA": 6,
+ "pal": [
+  0.12,
+  0.93
+ ],
+ "infl": {
+  "Body": 0,
+  "Torso": 0,
+  "hairB": 0,
+  "hairA": 0
+ },
+ "cage": {
+  "body": 4,
+  "torso": 2.6,
+  "hair": 3,
+  "head": 2,
+  "face": 1,
+  "extra": 1.5
+ },
+ "thin": 6,
+ "lam": {
+  "Body": 6,
+  "Torso": 4,
+  "hairA": 3,
+  "hairB": 6,
+  "Bun_L": 2,
+  "Hands": 2,
+  "Buttons": 1,
+  "Curls": 2
+ },
+ "fit": [
+  "Body",
+  "Torso",
+  "hairB",
+  "hairA",
+  "Hands",
+  "Bun_L"
+ ],
+ "fit_n": 6,
+ "gap": 1.2,
+ "sep_n": 10,
+ "fit_max": 4,
+ "chart": 0.25,
+ "skin_it": 30,
+ "skin_blur": 5,
+ "tx_d": 4.5,
+ "boot": 0.5,
+ "lace": 60,
+ "swirl": 60000,
+ "edge": 8000
+}

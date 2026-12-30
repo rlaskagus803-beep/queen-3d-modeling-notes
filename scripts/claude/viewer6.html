@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>왕비님 세 시안 비교</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#d9d7de;color:#26222b;font-family:"Malgun Gothic",sans-serif}
+canvas{position:fixed;top:0;left:0;display:block;touch-action:none}
+#names{position:fixed;inset:0;display:flex;pointer-events:none}
+#names div{flex:1;text-align:center;padding:14px 8px;font-weight:700;font-size:20px}
+#names small{display:block;font-weight:400;font-size:13px;color:#5b5563;margin-top:2px}
+#names div+div{border-left:2px solid #fff}
+#bar{position:fixed;bottom:0;left:0;right:0;display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:center;padding:12px;background:#fff}
+#bar span{display:flex;gap:6px}
+button{font:inherit;font-size:15px;padding:8px 14px;border:1px solid #b9b3c2;border-radius:6px;background:#fff;color:inherit;cursor:pointer}
+button:hover{background:#f0edf4}button.on{background:#7c1d33;border-color:#7c1d33;color:#fff}
+button:focus-visible{outline:3px solid #c99a2e;outline-offset:1px}
+#msg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:20px;background:#d9d7de}
+</style></head><body>
+<div id="names"></div>
+<div id="bar">
+<span id="views"><button data-v="0">앞</button><button data-v="40">비스듬히</button><button data-v="90">옆</button><button data-v="180">뒤</button><button data-v="face">얼굴</button></span>
+<span id="modes"><button data-m="flat" class="on">색 그대로</button><button data-m="lit">조명 켜기</button><button data-m="gray">모양만(회색)</button></span>
+<span><button id="spin">자동으로 돌리기</button><button id="arm" class="on">챠라쿠루 팔 내리기</button><button id="art">원화도 보기</button></span>
+</div>
+<div id="msg">모형을 여는 중이에요. 잠깐만 기다려 주세요.</div>
+<script src="model_1.js"></script><script src="model_2.js"></script><script src="model_3.js"></script>
+/*MODULES*/
+<script type="module">
+addEventListener('unhandledrejection',e=>{const m=document.getElementById('msg');if(m)m.textContent='열지 못했어요: '+e.reason});
+const src=i=>document.getElementById(i).textContent.replaceAll('<\\/script','</scr'+'ipt'),url=t=>URL.createObjectURL(new Blob([t],{type:'text/javascript'}));
+const U3=url(src('m-three')),fix=t=>t.replaceAll("from 'three'",`from '${U3}'`),UB=url(fix(src('m-bgu')));
+const T=await import(U3),{GLTFLoader}=await import(url(fix(src('m-gltf')).replaceAll("'./BufferGeometryUtils.js'",`'${UB}'`))),{OrbitControls}=await import(url(fix(src('m-orbit'))));
+const bytes=s=>{const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a.buffer},$=s=>document.querySelector(s);
+const H=1.7,BG=0xd9d7de,R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setScissorTest(true);document.body.prepend(R.domElement);
+const cam=new T.PerspectiveCamera(22,1,.05,50),ctl=new OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.dampingFactor=.12;ctl.minDistance=.6;ctl.maxDistance=12;ctl.autoRotateSpeed=2.4;
+function lights(s){s.add(new T.HemisphereLight(0xffffff,0x9a8f9c,1.5));const d=new T.DirectionalLight(0xffffff,2.2);d.position.set(-1.5,2.5,3);s.add(d)}
+async function load(b64){
+  const g=await new Promise((ok,no)=>new GLTFLoader().parse(bytes(b64),'',ok,no)),s=new T.Scene();s.background=new T.Color(BG);lights(s);const o=g.scene;o.updateMatrixWorld(true);
+  const b=new T.Box3().setFromObject(o,true),k=H/(b.max.y-b.min.y),w=new T.Group();w.add(o);w.scale.setScalar(k);w.position.set(0,-b.min.y*k,-(b.min.z+b.max.z)/2*k);s.add(w);let tri=0;
+  const gray=new T.MeshStandardMaterial({color:0xb9b6bd,roughness:.75,side:T.DoubleSide});
+  o.traverse(m=>{if(!m.isMesh)return;m.frustumCulled=false;if(!m.geometry.attributes.normal)m.geometry.computeVertexNormals();tri+=(m.geometry.index?m.geometry.index.count:m.geometry.attributes.position.count)/3;const f=m.material;if(f.map)f.map.anisotropy=8;m.userData.M={flat:f,lit:new T.MeshLambertMaterial({map:f.map,color:f.color,side:f.side,transparent:f.transparent,alphaTest:f.alphaTest,vertexColors:f.vertexColors}),gray}});
+  return{s,o,tri,k,box:b}
+}
+const M=[];for(const[k,t]of[['GLB_1','① 챠라쿠루 v5'],['GLB_2','② Pixal3D 반통짜 v4'],['GLB_3','③ Pixal3D 파츠판']]){const x=await load(window[k]);window[k]=null;x.t=t;M.push(x)}const A=M[0];
+// 팔 내리기: 파일은 그대로 두고 화면에서만 어깨뼈를 돌린다
+const bone=n=>{let r;A.o.traverse(x=>{if(x.name===n||x.name===n.replace('.',''))r=x});return r},arms=[['upper_arm.L',-1],['upper_arm.R',1]].map(([n,d])=>({b:bone(n),d})).filter(x=>x.b);arms.forEach(x=>x.q=x.b.quaternion.clone());
+function arm(on){arms.forEach(({b,d,q})=>{b.quaternion.copy(q);if(!on)return;A.o.updateMatrixWorld(true);const p=b.parent.getWorldQuaternion(new T.Quaternion()),r=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),d*50*Math.PI/180);b.quaternion.copy(p.clone().invert().multiply(r).multiply(p).multiply(q))})}
+arm(true);
+// 원화 판
+const C={s:new T.Scene()};C.s.background=new T.Color(0x0c0b0c);{const t=new T.Texture($('#artimg'));t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;const k=H/1205,p=new T.Mesh(new T.PlaneGeometry(832*k,1216*k),new T.MeshBasicMaterial({map:t}));p.position.set((416-422.6)*k,H+k-608*k,0);C.s.add(p)}
+let art=false,spin=false,S0='';const camC=cam.clone();
+const names=()=>{$('#names').innerHTML=(art?'<div style="color:#fff">원화<small style="color:#ccc">그림이라 돌아가지 않아요</small></div>':'')+M.map(x=>`<div>${x.t}<small>면 ${Math.round(x.tri).toLocaleString()}개</small></div>`).join('')};names();
+let V0='0';function view(v,g){V0=v;const f=g||v==='face',a=(v==='face'?0:+v)*Math.PI/180,as=innerWidth/(art?4:3)/(innerHeight-$('#bar').offsetHeight-66),d=(f?1.15:4.75)*Math.max(1,(f?.62:.6)/as),y=f?1.46:.83;ctl.target.set(0,y,0);cam.position.set(Math.sin(a)*d,y,Math.cos(a)*d);ctl.update()}
+function mode(m){for(const x of M)x.o.traverse(o=>{if(o.userData.M)o.material=o.userData.M[m]})}
+function draw(){
+  const W=innerWidth,F=innerHeight,lo=$('#bar').offsetHeight,hi=66,Hh=F-lo-hi,L=art?[C,...M]:M,w=W/L.length;if(S0!==W+'x'+F){R.setSize(W,F);S0=W+'x'+F}
+  L.forEach((x,i)=>{const c=x===C?camC:cam;if(x===C){const d=cam.position.distanceTo(ctl.target);camC.position.set(ctl.target.x,ctl.target.y,d);camC.lookAt(ctl.target)}c.aspect=w/Hh;c.updateProjectionMatrix();R.setScissor(i*w,0,w+1,F);R.setViewport(i*w,0,w,F);R.setClearColor(x===C?0x0c0b0c:BG);R.clear();R.setViewport(i*w,lo,w,Hh);R.setScissor(i*w,lo,w+1,Hh);R.render(x.s,c)})
+}
+const q=new URLSearchParams(location.search);view('0');
+$('#views').onclick=e=>{const v=e.target.dataset.v;if(v)view(v)};
+$('#modes').onclick=e=>{const m=e.target.dataset.m;if(!m)return;mode(m);document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',b===e.target))};
+$('#spin').onclick=e=>{spin=!spin;ctl.autoRotate=spin;e.target.classList.toggle('on',spin)};
+$('#arm').onclick=e=>{const on=e.target.classList.toggle('on');arm(on)};
+$('#art').onclick=e=>{art=e.target.classList.toggle('on');names();view(V0)};
+$('#msg').remove();
+if(q.get('art'))$('#art').click();if(q.get('v'))view(q.get('v'));if(q.get('m'))document.querySelector(`[data-m=${q.get('m')}]`).click();
+{(function loop(){requestAnimationFrame(loop);ctl.update();draw()})()}
+window.SHOT=(a,g)=>{ctl.enableDamping=false;$('#bar').style.display='none';view(String(a),g);draw();return new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))}; // 영상 찍을 때만 쓴다
+window.READY={tri:M.map(x=>x.tri),arms:arms.length};
+</script></body></html>

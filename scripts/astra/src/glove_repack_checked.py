@@ -1,0 +1,61 @@
+import bpy,json,numpy as np
+from pathlib import Path
+root=Path('C:/Users/USER/OneDrive/문서/ChatGPT/3D모델링개선팀/왕비님_삼면도_재현시험/전신_02/glove_preparation_04')
+cfg=json.loads((root/'recipe.json').read_text(encoding='utf8'))
+src=root/'output'/'glove_42_uv.glb'
+def overlaps(tris):
+    lo,hi=tris.min(1),tris.max(1)
+
+    va=tris[:,1]-tris[:,0];vb=tris[:,2]-tris[:,0]
+    areas=np.abs(va[:,0]*vb[:,1]-va[:,1]*vb[:,0])/2
+    edges=tris-np.roll(tris,1,axis=1)
+    normals=np.stack([edges[:,:,1],-edges[:,:,0]],axis=2)
+    pairs=[]
+    eps=np.finfo('f8').eps
+    for i in range(len(tris)):
+        ids=np.flatnonzero(np.all((lo[i]<hi[i+1:])&(hi[i]>lo[i+1:]),axis=1))+i+1
+        if not len(ids):continue
+        axes=np.concatenate([np.broadcast_to(normals[i],normals[ids].shape),normals[ids]],axis=1)
+        p1=np.einsum('abc,dc->abd',axes,tris[i])
+        p2=np.einsum('abc,adc->abd',axes,tris[ids])
+        overlap=np.minimum(p1.max(2),p2.max(2))-np.maximum(p1.min(2),p2.min(2))
+        pairs.extend([[int(i),int(j)] for j in ids[np.all(overlap>eps,axis=1)]])
+
+    return pairs
+bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.ops.import_scene.gltf(filepath=str(src))
+obj=next(o for o in bpy.context.scene.objects if o.type=='MESH')
+mesh=obj.data
+bpy.context.view_layer.objects.active=obj
+obj.select_set(True)
+assert not mesh.validate(verbose=True)
+def uvdata():
+    ar=np.empty(2*len(mesh.loops),dtype='f4')
+    mesh.uv_layers.active.data.foreach_get('uv',ar)
+    return ar.reshape(-1,3,2).astype('f8')
+p=uvdata()
+pairs=overlaps(p)
+print('overlap count',len(pairs),flush=True)
+assert len(pairs)
+isolate=np.unique(np.asarray(pairs).ravel())
+n=0
+for i in isolate:
+    n+=1
+    loops=mesh.polygons[int(i)].loop_indices
+    for idx in loops:
+        uv=mesh.uv_layers.active.data[idx].uv
+        uv.x+=1+(n%16)
+        uv.y+=1+(n//16)
+bpy.ops.object.mode_set(mode='EDIT')
+bpy.ops.mesh.select_all(action='SELECT')
+bpy.ops.uv.select_all(action='SELECT')
+bpy.ops.uv.pack_islands(margin_method='FRACTION',margin=cfg['uv_margin'])
+bpy.ops.object.mode_set(mode='OBJECT')
+after=overlaps(uvdata())
+print('after',len(after),'isolated',len(isolate),flush=True)
+assert len(after)==0
+assert not mesh.validate(verbose=True)
+target=root/'output'/'glove_42_uv_checked.glb'
+assert not target.exists()
+bpy.ops.export_scene.gltf(filepath=str(target),export_format='GLB',export_normals=False,export_vertex_color='ACTIVE',export_active_vertex_color_when_no_material=True)
+with (root/'check'/'repack.json').open('x') as f:json.dump({'overlap_before':len(pairs),'isolated_faces':len(isolate),'after':len(after),'margin':cfg['uv_margin']},f,indent=2)

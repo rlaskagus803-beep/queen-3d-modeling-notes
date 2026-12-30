@@ -1,0 +1,42 @@
+{
+ "coat_one": [
+  "success",
+  48.3
+ ],
+ "boot_one": [
+  "success",
+  73.2
+ ],
+ "hair_one": [
+  "success",
+  83.2
+ ],
+ "head_one": [
+  "success",
+  42.1
+ ],
+ "coat_three": [
+  "success",
+  67.4
+ ],
+ "boot_three": [
+  "success",
+  104.4
+ ],
+ "hair_three": [
+  "success",
+  93.2
+ ],
+ "head_three": [
+  "success",
+  56.1
+ ],
+ "coat_ctrl": [
+  "success",
+  64.4
+ ],
+ "boot_ctrl": [
+  "success",
+  98.4
+ ]
+}

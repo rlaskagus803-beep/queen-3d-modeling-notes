@@ -1,0 +1,1 @@
+cd /d/ai-tools/queen-local3d-1229; "/c/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b --factory-startup -noaudio -P scripts/pasm_view.py -- work/p/_x.png cg 700 0,0,-5,0,-100,190 0,45,-5,0,-90,190 0,89.9,-5,20,-90,190 180,45,-5,20,-90,190 180,10,-5,0,-100,190 90,20,-5,20,-100,190 --no Coat,Skirt,Legs,Boot,Sleeve,Hands${1:+,$1} 2>&1 | grep -iE "error|line"

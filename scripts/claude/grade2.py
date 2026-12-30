@@ -1,0 +1,4 @@
+"""v4 앞머리 그림의 회색 얼룩을 같은 밝기의 금발로 바꾼다. 결과 work/f/g_bangs.png"""
+import numpy as np; from PIL import Image; from scipy import ndimage as N
+ss = lambda t: (lambda t: t * t * (3 - 2 * t))(np.clip(t, 0, 1)); I = np.asarray(Image.open('work/v3/save_v4/t_hair.png').convert('RGB')).astype('f4'); r, g, b = I[..., 0], I[..., 1], I[..., 2]; l = I @ np.array([.3, .55, .15], 'f4'); sat = r - b; pink = ss((b - g + 2) / 10); w = (1 - ss((sat - (18 + (235 - l).clip(0, 200) * .45)) / 22)) * (1 - ss((l - 222) / 18)) * (1 - pink); w = N.gaussian_filter(w, 1.2)
+K = np.array([20, 70, 110, 165, 205, 240]); T = np.array([[66, 26, 8], [122, 62, 26], [170, 98, 52], [226, 158, 118], [250, 198, 168], [255, 234, 218]], float); y = np.stack([np.interp(l, K, T[:, i]) for i in range(3)], -1); O = I + (y - I) * w[..., None] * .9; print('바꾼 넓이', w.mean()); Image.fromarray(O.clip(0, 255).round().astype('u1')).save('work/f/g_bangs.png', compress_level=3)

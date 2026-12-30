@@ -1,0 +1,50 @@
+"""부품 그림(몸, 손, 장화, 왕관, 올림머리)을 원화에서 새로 그린다(구독 그림 기능, 추가 요금 없음). 인자: 부품.방향 ... 예) body.front hand.left  (@2처럼 붙이면 다른 판). 한꺼번에 그린다."""
+import json, sys, time
+from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
+from PIL import Image
+R = Path(r'D:\ai-tools\queen-local3d-1229'); K = Path(r'D:\ai-tools\char-turntable\skill\anime-char-sheet')
+sys.path.insert(0, str(K / 'scripts')); sys.dont_write_bytecode = True
+import gpt_sub
+cfg = json.loads((K / 'config.json').read_text('utf-8'))['gpt']['subscription']
+O = Image.open(R / 'ref/queen_original.png').convert('RGB')
+def crop(n, b, s):
+    f = R / f'part/{n}.png'
+    if not f.exists(): O.crop(b).resize(s, Image.LANCZOS).save(f)
+    return f
+END = '\nRendering: smooth glossy anime figure shading, soft even lighting, clean crisp edges, no black outlines, plain flat mid-grey background (#808080), no floor, no shadow on the background, no text. Orthographic camera. Nothing is cropped, small margin on every side.\n'
+SQ, TALL = '1024x1024', '1024x1536'
+side = 'The first image is the FRONT view of one part of an anime figure. Draw the SAME part, same size, same top and bottom height in the frame, seen from the exact SIDE, turned 90 degrees so that its front points to the LEFT edge of the picture. Same materials, colors and every detail. '
+back = 'The first image is the FRONT view of one part of an anime figure. Draw the SAME part seen from exactly BEHIND, same size, same outer silhouette mirrored, same top and bottom height in the frame. Same materials and colors. '
+def bc(v):
+    f = R / f'part/torso/crop_{v}.png'; I = Image.open(R / f'part/body/out_{v}.png').convert('RGB'); c = {'front': 512, 'left': 552, 'back': 512}[v]; I.crop((c - 250, 300, c + 250, 800)).resize((1024, 1024), Image.LANCZOS).save(f); return f
+sharp = 'The image is a blurry enlarged crop of a headless clothed anime figure, waist up. Redraw exactly the SAME picture in high resolution with crisp clean detail: same framing, same position, same scale, same outline, same pose, same body proportions, neither slimmer nor fuller, same outfit and colors. Keep it cut off at the bottom edge of the picture exactly like the image. Clean sharp gold trims and gold flame ornaments, clean seams, crisp lacing, smooth skin. No head, no hair. '
+J = {
+ 'body.front': (TALL, lambda: [R / 'work/guide_front.png'], 'The image is an adult fantasy queen figure in a gothic gown. Draw ONLY her clothed body as a separate 3D figure part, WITHOUT the head and WITHOUT any hair: the neck ends in a clean flat cut just above the black high collar. Remove the crown, face, buns, pearls and all blond and pink curls completely; where hair covered things, show the bare shoulders, the coat lapels and the sleeves underneath. '
+   'Keep everything else exactly as in the image, same pose, same position and size in the frame, same body proportions, neither slimmer nor fuller: black high collar with gold edge, red rose brooch with gold cross pendant, black halter, black and red corset bodice with red lacing, off-shoulder long black coat with gold trim and gold flame ornaments, long sleeves with gold cuffs, black gloves with open hands, gold buttons, layered red dress front, long coat skirt with gold flame corners, dark red side panels, red ruffled train on the ground, black laced knee boots with red laces and thick soles. '),
+ 'body.left': (TALL, lambda: [R / 'part/body/out_front.png', R / 'work/out_left.png'], side + 'It is a headless clothed body part: no head, no hair at all, the neck ends in a flat cut above the collar. The second image shows how the same character looks from this side: follow its outfit, its body depth and its pose, but remove the head and ALL hair, so the bare upper back, the coat back and the sleeve are visible. '),
+ 'body.back': (TALL, lambda: [R / 'part/body/out_front.png', R / 'work/out_back.png'], back + 'It is a headless clothed body part: no head, no hair at all, the neck ends in a flat cut above the collar. The second image shows the same character from behind: follow its outfit, but remove the head and ALL hair, so that the black collar and halter from behind, the bare upper back and shoulders, the off-shoulder coat edge with gold trim running across the back, the fitted black coat waist and the long coat skirt with dark red side panels, gold hem and red train are visible. No rose, no lacing, no chest on this side. '),
+ 'torso.front': (SQ, lambda: [bc('front')], sharp + 'Seen from the front: black high collar with gold edge, red rose brooch, gold cross pendant, black halter, black corset bodice with wide red satin edge and red lacing, gold ball buttons, off-shoulder coat lapels with gold flame ornaments. '),
+ 'torso.left': (SQ, lambda: [bc('left')], sharp + 'Seen from the exact side, facing left. '),
+ 'torso.back': (SQ, lambda: [bc('back')], sharp + 'Seen from exactly behind: bare upper back, halter straps, off-shoulder coat edge with gold trim, fitted coat back with seams. '),
+ 'hand.front': (SQ, lambda: [crop('hand/guide', (80, 505, 260, 705), (922, 1024))], 'The image is a close-up of the arm end of an anime figure. Draw ONLY this part alone, large in the frame, in the same direction: the lower end of the black sleeve with a wide turned-up black leather cuff, two gold bands and three gold ball buttons, and the open hand in a tight shiny black leather glove, palm facing the viewer, thumb and four well separated fingers, exactly five fingers in total, relaxed and natural. The sleeve ends in a clean flat cut just above the cuff. Nothing else. '),
+ 'hand.left': (SQ, lambda: [R / 'part/hand/out_front.png'], side + 'It is a gloved hand with a sleeve cuff: from this side the hand is seen from its thin edge, slightly cupped fingers, the cuff stays a round tube. Exactly five fingers in total. '),
+ 'hand.back': (SQ, lambda: [R / 'part/hand/out_front.png'], back + 'It is a gloved hand with a sleeve cuff: now the back of the hand faces the viewer, with fine glove seams. Exactly five fingers in total. '),
+ 'boot.front': (SQ, lambda: [crop('boot/guide', (315, 935, 517, 1216), (736, 1024))], 'The image shows the laced boots of an anime figure. Draw ONLY ONE of them, the right one in the picture, alone and large in the frame, straight from the front: a knee-high shiny black leather combat boot with crossed red laces through silver eyelets, a red bow at the top, a rounded toe cap and a thick black ridged platform sole. The boot shaft is open at the top, empty, no leg inside. '),
+ 'boot.left': (SQ, lambda: [R / 'part/boot/out_front.png'], side + 'It is a single knee-high laced combat boot: the toe points to the left, laces on the left edge, thick ridged platform sole with a low heel, empty open shaft. '),
+ 'boot.back': (SQ, lambda: [R / 'part/boot/out_front.png'], back + 'It is a single knee-high boot: from behind only the smooth leather heel counter, a vertical back seam, the open top and the thick sole are visible, no laces. '),
+ 'crown.front': (SQ, lambda: [crop('crown/guide', (338, 0, 498, 88), (1024, 563))], 'The image shows the crown of an anime queen on her hair. Draw ONLY the crown alone, large in the frame, no hair and no head: a round gold royal crown, a closed ring band at the bottom, with a tall pointed center spire and lower pointed spires around the whole ring, delicate but solid gothic gold filigree arches between them, small spear tips, small red gems in the main spires. Seen exactly from the front at the height of the band, the back spires partly visible through the gaps. Sturdy thick metal lines suitable for a 3D figure. '),
+ 'crown.left': (SQ, lambda: [R / 'part/crown/out_front.png'], side + 'It is a round crown, a closed ring: the tall center spire is at the left edge now, lower spires along the side and back. '),
+ 'crown.back': (SQ, lambda: [R / 'part/crown/out_front.png'], back + 'It is a round crown, a closed ring: the back spires are lower than the tall front spire that is seen behind them. '),
+ 'bun.front': (SQ, lambda: [crop('bun/guide', (478, 68, 562, 200), (652, 1024))], 'The image shows the big side hair bun of an anime queen, on the right side of the picture. Draw ONLY this hair bun alone, large in the frame, no head, no other hair: a big round shell-shaped bun made of thick smooth puffy segments of light blond hair, like a scallop shell seen from its edge, and a curved string of large round white-pink pearls running down along its inner left border next to a small braid. Same direction as in the image. '),
+ 'bun.left': (SQ, lambda: [R / 'part/bun/out_front.png', R / 'work/out_left.png'], 'The first image is a big shell-shaped side hair bun of an anime figure seen from the FRONT of the character; its outer side points to the right. Draw the SAME bun seen from its OUTER side, turned 90 degrees, so that the viewer looks straight at the round shell: thick puffy segments of light blond hair fanning out from the left border to the right like a scallop shell, with the curved string of large round pearls running down along the left border. The front of the character is to the LEFT. The second image shows this bun on the character from this side. Same size, same top and bottom height in the frame. Only the bun, no head, no other hair. '),
+ 'bun.back': (SQ, lambda: [R / 'part/bun/out_front.png', R / 'work/out_back.png'], back + 'It is the big shell-shaped side hair bun: from behind the puffy segments are visible, pearls only at the inner right border. The second image shows this bun on the character from behind, on the left side. Only the bun, no head, no other hair. '),
+}
+def one(a):
+    k, v = a.split('.'); size, refs, P = J[f"{k}.{v.split('@')[0]}"]; out = R / f'part/{k}/out_{v}.png'
+    if out.exists(): return a, '이미 있음'
+    t = time.time(); return a, gpt_sub.draw(cfg, P + (END if k != 'torso' else END.replace('Nothing is cropped, small margin on every side.', '')), refs(), size, out, R / f'log/drawp_{k}_{v}.txt'), f'{time.time() - t:.0f}초'
+ok, say = gpt_sub.state(cfg['full_percent']); print(say)
+if ok:
+    with ThreadPoolExecutor(5) as T:
+        for r in T.map(one, sys.argv[1:]): print(*r, flush=True)

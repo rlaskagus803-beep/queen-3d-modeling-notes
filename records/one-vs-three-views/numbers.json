@@ -1,0 +1,122 @@
+{
+ "coat one front": [
+  0.97,
+  7.7
+ ],
+ "coat one left": [
+  0.879,
+  24.8
+ ],
+ "coat one back": [
+  0.898,
+  25.6
+ ],
+ "coat three front": [
+  0.973,
+  11.2
+ ],
+ "coat three left": [
+  0.964,
+  11.9
+ ],
+ "coat three back": [
+  0.965,
+  12.8
+ ],
+ "coat ctrl front": [
+  0.96,
+  13.3
+ ],
+ "coat ctrl left": [
+  0.884,
+  30.0
+ ],
+ "coat ctrl back": [
+  0.95,
+  32.8
+ ],
+ "boot one front": [
+  0.947,
+  12.7
+ ],
+ "boot one left": [
+  0.618,
+  7.5
+ ],
+ "boot one back": [
+  0.825,
+  8.5
+ ],
+ "boot three front": [
+  0.901,
+  13.3
+ ],
+ "boot three left": [
+  0.896,
+  8.0
+ ],
+ "boot three back": [
+  0.971,
+  8.2
+ ],
+ "boot ctrl front": [
+  0.931,
+  11.5
+ ],
+ "boot ctrl left": [
+  0.322,
+  9.8
+ ],
+ "boot ctrl back": [
+  0.899,
+  8.9
+ ],
+ "hair one front": [
+  0.963,
+  14.0
+ ],
+ "hair one left": [
+  0.517,
+  21.5
+ ],
+ "hair one back": [
+  0.874,
+  17.4
+ ],
+ "hair three front": [
+  0.926,
+  12.2
+ ],
+ "hair three left": [
+  0.914,
+  16.1
+ ],
+ "hair three back": [
+  0.931,
+  16.1
+ ],
+ "head one front": [
+  0.945,
+  14.2
+ ],
+ "head one left": [
+  0.842,
+  19.5
+ ],
+ "head one back": [
+  0.938,
+  20.2
+ ],
+ "head three front": [
+  0.959,
+  9.2
+ ],
+ "head three left": [
+  0.961,
+  12.2
+ ],
+ "head three back": [
+  0.959,
+  11.9
+ ]
+}

@@ -1,0 +1,13 @@
+"""파츠 하나를 앞, 비스듬히, 옆, 뒤에서 찍어 한 장으로. blender -b --factory-startup -P pt_view.py -- 이름 출력.png [높낮이각] [칸크기]"""
+import bpy, sys, math, numpy as np
+from mathutils import Vector, Euler
+R = 'D:/ai-tools/queen-local3d-1229/'; a = sys.argv[sys.argv.index('--') + 1:]; nm, out = a[:2]; el = float(a[2]) if len(a) > 2 else 0; K = int(a[3]) if len(a) > 3 else 620; bpy.ops.wm.read_factory_settings(use_empty=True); L = np.load(R + f'work/f/{nm}_fin.npz'); v, f, uv, nr = L['v'] / 100, L['f'], L['uv'], L['nr']
+m = bpy.data.meshes.new('m'); m.from_pydata(v.tolist(), [], f.tolist()); o = bpy.data.objects.new('m', m); S = bpy.context.scene; S.collection.objects.link(o); m.uv_layers.new(name='UVMap').data.foreach_set('uv', uv.astype('f4').ravel()); m.polygons.foreach_set('use_smooth', [True] * len(m.polygons)); m.normals_split_custom_set_from_vertices(nr.tolist())
+t = bpy.data.materials.new('t'); t.use_nodes = True; T = t.node_tree; T.nodes.clear(); i = T.nodes.new('ShaderNodeTexImage'); i.image = bpy.data.images.load(R + f'work/f/{nm}_tex.png'); e = T.nodes.new('ShaderNodeEmission'); q = T.nodes.new('ShaderNodeOutputMaterial'); T.links.new(i.outputs[0], e.inputs[0]); T.links.new(e.outputs[0], q.inputs[0]); T.nodes.active = i; m.materials.append(t)
+S.render.engine = 'BLENDER_WORKBENCH'; h = S.display.shading; S.render.film_transparent = True; S.display.render_aa = '8'; S.view_settings.view_transform = 'Standard'; c = bpy.data.objects.new('c', bpy.data.cameras.new('c')); S.collection.objects.link(c); S.camera = c; c.data.type = 'ORTHO'; c.data.clip_end = 500; lo, hi = v.min(0), v.max(0); ctr = Vector((lo + hi) / 2); c.data.ortho_scale = float((hi - lo).max()) * 1.04; S.render.resolution_x = S.render.resolution_y = K; ims = []
+for k in 'cg':
+    if k == 'c': h.light = 'FLAT'; h.color_type = 'TEXTURE'
+    else: h.light = 'STUDIO'; h.color_type = 'SINGLE'; h.single_color = (.72, .7, .7); h.show_cavity = True; h.cavity_type = 'BOTH'
+    for az in (0, 40, 90, 180, 270):
+        E_ = Euler((math.radians(90 - el), 0, math.radians(az))); c.rotation_euler = E_; c.location = ctr + E_.to_matrix() @ Vector((0, 0, 100)); S.render.filepath = R + 'work/f/_v.png'; bpy.ops.render.render(write_still=True); g = bpy.data.images.load(R + 'work/f/_v.png', check_existing=False); p = np.empty(K * K * 4, 'f4'); g.pixels.foreach_get(p); p = p.reshape(K, K, 4)[::-1]; ims.append(p[..., :3] * p[..., 3:] + (1 - p[..., 3:]) * np.array([.4, .4, .43]))
+I = np.vstack([np.hstack(ims[:5]), np.hstack(ims[5:])]); g = bpy.data.images.new('o', I.shape[1], I.shape[0]); g.pixels.foreach_set(np.dstack([I, np.ones(I.shape[:2])])[::-1].astype('f4').ravel()); g.filepath_raw = out if ':' in out else R + out; g.file_format = 'PNG'; g.save()
